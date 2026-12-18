@@ -113,3 +113,7 @@ mlruns/
 outputs/
 random_forest_dir/
 multirun/
+
+# Pipeline outputs written to the working directory
+clean_sample.csv
+rf_config.json

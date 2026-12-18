@@ -19,6 +19,27 @@ logging.basicConfig(
 logger = logging.getLogger()
 
 
+def clean_data(data, min_price, max_price):
+    """
+    Keep the rows with a price in [min_price, max_price] and a location
+    inside the NYC bounding box, and parse last_review as a date.
+
+    Args:
+        data (pd.DataFrame): raw listings.
+        min_price (float): minimum accepted price.
+        max_price (float): maximum accepted price.
+
+    Returns:
+        pd.DataFrame: the cleaned listings (the input is not modified).
+    """
+    idx = data["price"].between(min_price, max_price) & data['longitude'].between(
+        -74.25, -73.50) & data['latitude'].between(40.5, 41.2)
+
+    new_data = data[idx].copy()
+    new_data["last_review"] = pd.to_datetime(new_data["last_review"])
+    return new_data
+
+
 def go(args):
     """
     Perform basic data cleaning on the input dataset.
@@ -45,23 +66,12 @@ def go(args):
     data = pd.read_csv(artifact_path)
 
     logger.info(
-        f"Selecting only those data in which price feature is between {args.min_price} \
-          and {args.max_price}")
-    # filtering the price column to get only rows whose value between 10 to 350
-    new_data_boolean = data["price"].between(
-        args.min_price, args.max_price) & data['longitude'].between(
-        -74.25, -73.50) & data['latitude'].between(
-            40.5, 41.2)
-
-    new_data = data[new_data_boolean].copy()
+        f"Keeping prices between {args.min_price} and {args.max_price} "
+        "and locations inside NYC")
+    new_data = clean_data(data, args.min_price, args.max_price)
 
     logger.info(
         f"previously data shape was {data.shape} and after filter it become {new_data.shape}")
-
-    logger.info(
-        "Converting our last_review feature from object to datatime datatype")
-    # converting last_review column from object to datetime
-    new_data["last_review"] = pd.to_datetime(new_data["last_review"])
     # saving the csv file
     new_data.to_csv("clean_sample.csv", index=False)
 

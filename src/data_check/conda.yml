@@ -3,11 +3,12 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - pandas
+  - pandas=2.0.3
   - mlflow=2.6.0
   - python=3.10.9
-  - pytest
-  - scipy
+  - pytest=7.4.0
+  - scipy=1.11.2
   - pip
   - pip:
       - wandb==0.13.9
+      - sentry-sdk==1.39.2

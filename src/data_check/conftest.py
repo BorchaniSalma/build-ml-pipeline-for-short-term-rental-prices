@@ -8,9 +8,10 @@ Author: Salma Borchani
 
 
 # Importing packages
+import os
+
 import pytest
 import pandas as pd
-import wandb
 
 
 def pytest_addoption(parser):
@@ -28,32 +29,39 @@ def pytest_addoption(parser):
     parser.addoption("--min_price", action="store")
     parser.addoption("--max_price", action="store")
 
+def load_csv(name):
+    """
+    Read a CSV given either a local file path or a W&B artifact name
+    (e.g. clean_data.csv:latest). Local paths let the tests run without W&B,
+    for example in CI on the sample data.
+    """
+    if os.path.isfile(name):
+        return pd.read_csv(name)
+
+    import wandb
+
+    run = wandb.init(job_type="data_tests", resume=True)
+    return pd.read_csv(run.use_artifact(name).file())
+
+
 #============================================ data fixture =====================================
 
 @pytest.fixture(scope='session')
 def data(request):
 
     """
-    this function will fetch the latest clean_data artifact and then read 
-    the artifact using pd.read_csv() and then return the dataframe
+    this function will read the --csv dataset (local file or W&B artifact)
+    and return the dataframe
 
     Input: request 
     Output: df (dataframe)
     """
-    
-    # Initializing the run
-    run = wandb.init(job_type="data_tests", resume=True)
-
-    # fetching the artifact path
-    data_path = run.use_artifact(request.config.option.csv).file()
 
     # failing the test if we doesn't pass the csv parameter
-    if data_path is None:
+    if request.config.option.csv is None:
         pytest.fail("You must provide the --csv option on the command line")
 
-    df = pd.read_csv(data_path)
-
-    return df
+    return load_csv(request.config.option.csv)
 
 
 #============================================ ref_data fixture =====================================
@@ -63,27 +71,18 @@ def data(request):
 def ref_data(request):
 
     """
-    this function will fetch the reference clean data artifact and 
-    the read it using pd.read_csv() and then return this dataframe
+    this function will read the --ref reference dataset (local file or
+    W&B artifact) and return the dataframe
 
     Input: request
     Output: df (dataframe)
     
     """
-    
-    # Initializing the run 
-    run = wandb.init(job_type="data_tests", resume=True)
 
-    # Fetching the artifact path
-    data_path = run.use_artifact(request.config.option.ref).file()
-
-    if data_path is None:
+    if request.config.option.ref is None:
         pytest.fail("You must provide the --ref option on the command line")
 
-    # reading the artifact
-    df = pd.read_csv(data_path)
-
-    return df
+    return load_csv(request.config.option.ref)
 
 
 #============================================ kl_threshold fixture =====================================

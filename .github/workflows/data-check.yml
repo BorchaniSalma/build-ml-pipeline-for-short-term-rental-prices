@@ -1,0 +1,44 @@
+name: data-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  data-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: pip install -r requirements-ci.txt
+
+      # Same cleaning as the basic_cleaning step, without W&B.
+      - name: Clean sample1.csv
+        working-directory: src/basic_cleaning
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from run import clean_data
+
+          df = pd.read_csv("../../components/get_data/data/sample1.csv")
+          clean_data(df, 10, 350).to_csv("${{ runner.temp }}/clean_sample1.csv", index=False)
+          PY
+
+      # Same tests and thresholds as the data_check step (config.yaml).
+      # The cleaned sample is its own reference, so the KL test checks the plumbing only.
+      - name: Run data_check tests
+        working-directory: src/data_check
+        run: >-
+          pytest . -vv
+          --csv ${{ runner.temp }}/clean_sample1.csv
+          --ref ${{ runner.temp }}/clean_sample1.csv
+          --kl_threshold 0.2
+          --min_price 10
+          --max_price 350

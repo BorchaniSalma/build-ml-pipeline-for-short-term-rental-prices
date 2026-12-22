@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # Only the CI requirements: the MLflow steps pin their versions in conda.yml
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly

@@ -7,6 +7,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      # Settings in pyproject.toml (the Udacity starter code is excluded)
+      - name: Ruff
+        run: |
+          pip install ruff==0.17.8
+          ruff check .
+          ruff format --check .
+
   data-check:
     runs-on: ubuntu-latest
     steps:

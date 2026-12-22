@@ -8,13 +8,11 @@ Author: Salma Borchani
 
 import argparse
 import logging
-import wandb
-import pandas as pd
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)-15s %(message)s"
-)
+import pandas as pd
+import wandb
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)-15s %(message)s")
 
 logger = logging.getLogger()
 
@@ -32,8 +30,11 @@ def clean_data(data, min_price, max_price):
     Returns:
         pd.DataFrame: the cleaned listings (the input is not modified).
     """
-    idx = data["price"].between(min_price, max_price) & data['longitude'].between(
-        -74.25, -73.50) & data['latitude'].between(40.5, 41.2)
+    idx = (
+        data["price"].between(min_price, max_price)
+        & data["longitude"].between(-74.25, -73.50)
+        & data["latitude"].between(40.5, 41.2)
+    )
 
     new_data = data[idx].copy()
     new_data["last_review"] = pd.to_datetime(new_data["last_review"])
@@ -50,7 +51,6 @@ def go(args):
     Returns:
         None
     """
-  
 
     logger.info("Initializing a run")
     # Initializing the run
@@ -65,23 +65,16 @@ def go(args):
     # reading the data
     data = pd.read_csv(artifact_path)
 
-    logger.info(
-        f"Keeping prices between {args.min_price} and {args.max_price} "
-        "and locations inside NYC")
+    logger.info(f"Keeping prices between {args.min_price} and {args.max_price} and locations inside NYC")
     new_data = clean_data(data, args.min_price, args.max_price)
 
-    logger.info(
-        f"previously data shape was {data.shape} and after filter it become {new_data.shape}")
+    logger.info(f"previously data shape was {data.shape} and after filter it become {new_data.shape}")
     # saving the csv file
     new_data.to_csv("clean_sample.csv", index=False)
 
     logger.info(f"Creating artifact name {args.output_artifact}")
     # Creating artifact
-    artifact = wandb.Artifact(
-        args.output_artifact,
-        args.artifact_type,
-        args.artifact_description
-    )
+    artifact = wandb.Artifact(args.output_artifact, args.artifact_type, args.artifact_description)
 
     logger.info("Adding clean_sample.csv to the artifact")
     # adding our saved file
@@ -93,52 +86,19 @@ def go(args):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Cleaning dataset python file")
 
-    parser = argparse.ArgumentParser(
-        description="Cleaning dataset python file"
-    )
+    parser.add_argument("--input_artifact", type=str, help="our input artifact", required=True)
 
-    parser.add_argument(
-        "--input_artifact",
-        type=str,
-        help="our input artifact",
-        required=True
-    )
+    parser.add_argument("--output_artifact", type=str, help="name of the output artifact", required=True)
 
-    parser.add_argument(
-        "--output_artifact",
-        type=str,
-        help="name of the output artifact",
-        required=True
-    )
+    parser.add_argument("--artifact_type", type=str, help="type of the artifact", required=True)
 
-    parser.add_argument(
-        "--artifact_type",
-        type=str,
-        help="type of the artifact",
-        required=True
-    )
+    parser.add_argument("--artifact_description", type=str, help="description of the artifact", required=True)
 
-    parser.add_argument(
-        "--artifact_description",
-        type=str,
-        help="description of the artifact",
-        required=True
-    )
+    parser.add_argument("--min_price", type=int, help="minimum price", required=True)
 
-    parser.add_argument(
-        "--min_price",
-        type=int,
-        help="minimum price",
-        required=True
-    )
-
-    parser.add_argument(
-        "--max_price",
-        type=int,
-        help="maximum price",
-        required=True
-    )
+    parser.add_argument("--max_price", type=int, help="maximum price", required=True)
 
     args = parser.parse_args()
     go(args)

@@ -1,0 +1,11 @@
+# Tool settings only: each pipeline step has its own conda environment (conda.yml),
+# so the dependencies stay there.
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# components/ and cookie-mlflow-step/ come from the Udacity starter kit
+extend-exclude = ["*.md", "*.ipynb", "components", "cookie-mlflow-step"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

@@ -1,6 +1,8 @@
 # Short-Term Rental Price Pipeline (NYC Airbnb)
 
 [![data-check](https://github.com/BorchaniSalma/build-ml-pipeline-for-short-term-rental-prices/actions/workflows/data-check.yml/badge.svg)](https://github.com/BorchaniSalma/build-ml-pipeline-for-short-term-rental-prices/actions/workflows/data-check.yml)
+[![gitleaks](https://github.com/BorchaniSalma/build-ml-pipeline-for-short-term-rental-prices/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/BorchaniSalma/build-ml-pipeline-for-short-term-rental-prices/actions/workflows/gitleaks.yml)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 ![Python 3.10](https://img.shields.io/badge/python-3.10-blue)
 ![MLflow](https://img.shields.io/badge/MLflow-2.6-0194E2)
 ![Weights & Biases](https://img.shields.io/badge/W%26B-tracked-FFBE00)
@@ -41,7 +43,7 @@ flowchart LR
 
 ## Tech stack
 
-MLflow Projects · Weights & Biases (artifacts, runs, lineage) · Hydra · conda · scikit-learn · pandas · pytest · GitHub Actions
+MLflow Projects · Weights & Biases (artifacts, runs, lineage) · Hydra · conda · scikit-learn · pandas · pytest · GitHub Actions · Ruff · pre-commit · gitleaks · Dependabot
 
 ## Results
 
@@ -96,6 +98,18 @@ cd src/basic_cleaning && python -c "import pandas as pd; from run import clean_d
 cd ../data_check && pytest . -vv --csv /tmp/clean.csv --ref /tmp/clean.csv --kl_threshold 0.2 --min_price 10 --max_price 350
 ```
 
+### Code quality
+
+CI also runs Ruff (lint + format check) and a gitleaks secret scan; Dependabot keeps the GitHub Actions and `requirements-ci.txt` up to date. The Ruff settings are in `pyproject.toml` and skip the Udacity starter code (`components/`, `cookie-mlflow-step/`). The step dependencies stay in each step's `conda.yml`.
+
+```bash
+pip install pre-commit
+pre-commit install          # runs Ruff, YAML checks and gitleaks before each commit
+pre-commit run --all-files
+```
+
+The repository also has a Dev Container (`.devcontainer/`): open it in VS Code or Codespaces and the `nyc_airbnb_devs` conda environment is created for you.
+
 ## Project structure
 
 ```
@@ -103,6 +117,9 @@ cd ../data_check && pytest . -vv --csv /tmp/clean.csv --ref /tmp/clean.csv --kl_
 ├── config.yaml                 # all pipeline parameters
 ├── MLproject, conda.yml        # top-level MLflow project
 ├── environment.yml             # development environment
+├── pyproject.toml              # Ruff settings
+├── .pre-commit-config.yaml     # Ruff, YAML checks, gitleaks
+├── .devcontainer/              # Dev Container (miniconda)
 ├── components/                 # reusable steps from the Udacity starter
 │   ├── get_data/               #   download + sample1.csv / sample2.csv
 │   ├── train_val_test_split/
@@ -113,7 +130,8 @@ cd ../data_check && pytest . -vv --csv /tmp/clean.csv --ref /tmp/clean.csv --kl_
 │   ├── data_check/             # pytest data tests
 │   └── train_random_forest/    # training pipeline
 ├── cookie-mlflow-step/         # cookiecutter template for new steps
-├── .github/workflows/          # CI: data_check on sample1.csv
+├── .github/workflows/          # CI: Ruff, data_check on sample1.csv, gitleaks
+├── .github/dependabot.yml      # Actions + CI requirements updates
 └── docs/udacity-instructions.md
 ```
 
